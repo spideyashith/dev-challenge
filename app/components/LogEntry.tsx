@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { AnalysisResult } from '../lib/types';
 
 interface LogEntryProps {
@@ -11,11 +11,8 @@ export default function LogEntry({ onAnalyzed }: LogEntryProps) {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [charCount, setCharCount] = useState(0);
 
-  useEffect(() => {
-    setCharCount(text.length);
-  }, [text]);
+  const charCount = text.length;
 
   const handleAnalyze = async () => {
     if (!text.trim()) {

@@ -63,7 +63,7 @@ ${text.trim()}
 Return ONLY the JSON object. Nothing else.`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -92,17 +92,18 @@ Return ONLY the JSON object. Nothing else.`;
     const rawText =
       data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
-    // Parse the JSON response, stripping any accidental markdown fences
-    const cleanedText = rawText
-      .replace(/```json\s*/gi, '')
-      .replace(/```\s*/g, '')
-      .trim();
-
     let result;
     try {
-      result = JSON.parse(cleanedText);
-    } catch {
-      console.error('Failed to parse Gemini response:', cleanedText);
+      const cleaned = rawText.replace(/```json|```/g, "").trim();
+      let jsonText = cleaned;
+      const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        jsonText = jsonMatch[0];
+      }
+      result = JSON.parse(jsonText);
+    } catch (e) {
+      console.error('Failed to parse Gemini response. Raw text:', rawText);
+      console.error('Parsing error details:', e);
       return NextResponse.json(
         { error: 'Failed to parse AI response. Please try again.' },
         { status: 502 }
